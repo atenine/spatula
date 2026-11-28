@@ -1,24 +1,27 @@
-# spatula
-### or, Slicing Pretrained Audio Transformers to Understand Layerwise Acoustic (features)
+# Probing acoustic information through transformer-based audio encoders
 
 Trains probes to predict manner of articulation and phone from the internal vector representations of audio encoders.
 
-Code partially adapted from Jon Rawski's LING 165 Lab 1 and Payal Mohapatra's [Speech Disfluency Detection with Contextual Representation and Data Distillation](https://github.com/payalmohapatra/Speech-Disfluency-Detection-with-Contextual-Representation-and-Data-Distillation) Uses [TIMITPhones'](https://github.com/IParraMartin/TIMITPhones/tree/main) map for convenience.
+Uses [TIMITPhones'](https://github.com/IParraMartin/TIMITPhones/tree/main) map for convenience.
 
 <img src=figures/layerwiseMoaAccuracy.png alt="a chart of layer-wise manner of articulation accuracies, by encoder. The wav2vec trend is decreasing. Whisper and voxtral trends are increasing." width=80%>
 <img src=figures/layerwisePhoneAccuracy.png alt="a chart of layer-wise phone label accuracies, by encoder. Like the previous chart, the wav2vec trend is decreasing. Whisper and voxtral trends are increasing." width=80%>
 
-## TODOs:
-- verify from a clean install
-- create a new (speaker-disjoint) split for evalutation
-- remove padding from the whisper emeddings (and voxtral, if it includes padding)
+## Methods:
+Clips from TIMIT are split into phone segments before being passed through audio encoders. These embeddings are then time-averaged before being used to train linear classifiers with 200 neurons and ReLU activation to predict manner of articulation and phone-label.
 
 ## Usage:
-First! Run  `generate_embeddings.ipynb` to generate and save embeddings for both wav2vec, whisper-small, and voxtral mini.
+The repo right now contains both trained models and .csv files containing predictions.
 
-- `probe_training.ipynb` fits probes to predict manner of articulation from the hidden states of the encoders, and outputs confusion matrices
-- `phone_probe_training.ipynb` fits probes to predict phone from the hidden states
-- `draw_charts.ipynb` draws charts of encoder+probe accuracy across layers
+If you only want to generate charts and statistics for the most recent model testing run, running `draw_charts.ipynb` will be sufficient. This notebook also calculates recall, precision, and F1 statistics.
+
+If you want to re-test the currently trained models, you'll need to first extract the TIMIT corpus into `data\darpa-timit-acousticphonetic-continuous-speech`. Next, generate test embeddings by running `generate_embeddings.ipynb`, then flip the `trainToggle` flag in the probe_training notebooks to false before running.
+
+And if you want to run the entire experiment, you'll need to run `generate_embeddings.ipynb` before running both `probe_training.ipynb` and `phone_probe_training.ipynb` as they are.
+
+---
+
+*spatula is for: Slicing Pretrained Audio Transformers to Understand Layerwise Articulatory (features)*
 
 ## References:
 Cormac English, P., Kelleher, J.D. and Carson-Berndsen, J. ‘Domain-informed probing of wav2vec 2.0 embeddings for phonetic features’, *Proceedings of the 19th SIGMORPHON Workshop on Computational Research in Phonetics, Phonology, and Morphology*, pp. 83–91. doi:10.18653/v1/2022.sigmorphon-1.9. (2022).
